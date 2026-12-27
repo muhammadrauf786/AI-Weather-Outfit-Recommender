@@ -1,39 +1,50 @@
-# AI Weather Outfit Recommender
+# AI Weather Outfit Recommender: Weather to Wardrobe, Honest Limits
 
-A lifestyle agent that recommends a weather-appropriate outfit every day.
+A small Python lifestyle sketch that fetches current weather for a United States zip code, loads a wardrobe inventory from JSON, and asks a language model to suggest an outfit using only the listed clothes.
 
-## What it does
+Write-up with honest limits: https://muhammadrauf.com/ai-weather-outfit-recommender-weather-wardrobe/
 
-- Fetches the daily weather forecast (high/low, humidity, precipitation chance) for a zip code via the OpenWeatherMap API
-- Reads your available clothes from a local `wardrobe.json` file
-- Uses an LLM as a personal stylist to generate a stylish, weather-appropriate outfit recommendation
-- Prints a friendly morning greeting and the recommendation to the terminal
+## Honest scope
 
-## Features
+- Credit: separate weather, wardrobe and stylist modules, ten second weather timeout, specific stylist prompt at temperature 0.3, grouped wardrobe categories.
+- Current weather endpoint labelled daily forecast, no hourly data, wind, feels like or ultraviolet index. Precipitation chance invented locally, 10 for clear and 50 otherwise, verified.
+- Missing weather key returns a fixed mock day, not found and network failure return a different mock, empty payload becomes a default clear day, all verified and unlabelled in the recommendation.
+- United States zip and imperial units hardcoded, verified with a London postcode. Bare numbers sent to the model with no unit label.
+- Missing wardrobe.json auto creates a sample wardrobe and styles from it. List, string and wrong shaped inventories load without schema checks, missing directory crashes, all verified.
+- Only your clothes is a prompt instruction: an invented purple spacesuit reply returned verbatim, verified. Empty reply and provider failure become generic advice.
+- No occasion, dress code, preferences, laundry, warmth, waterproofing or yesterday memory. Wardrobe data sent raw to a model provider with no privacy note.
+- Usage line names the wrong module, licence file was empty, one test covers sample wardrobe creation only.
 
-- **Weather fetching:** High/Low temps, humidity and precipitation chance
-- **Inventory mapping:** Parses a local JSON wardrobe list (e.g. "Blue Jeans", "Heavy Wool Coat", "Linen Shirt")
-- **Stylist prompting:** Considers layering for cold, breathable fabrics for heat, and color matching
+## Installation
 
-## Tech Stack
-
-- Python 3.9+
-- `python-dotenv`, `openai`, `requests`
-- `sys.argv` for command-line arguments
+```bash
+git clone https://github.com/muhammadrauf786/AI-Weather-Outfit-Recommender.git
+cd AI-Weather-Outfit-Recommender
+pip install -r requirements.txt
+# Create a .env file with OPENWEATHER_API_KEY and OPENAI_API_KEY, then:
+python -m src.stylist_ai 78701 .
+```
 
 ## Usage
 
-1. Install dependencies: `pip install -r requirements.txt`
-2. Add your OpenWeatherMap API key to a `.env` file
-3. Create a `wardrobe.json` file listing your clothes
-4. Run the recommender with your zip code to get the outfit of the day
+Write your own wardrobe.json before the first run, or the tool creates a sample wardrobe and styles from clothes you may not own. Check both keys loaded, and read the warning lines: mock weather and generic advice are not labelled in the recommendation text.
 
-## Project Structure
+## Testing
 
-- `src/weather_api.py` — fetches the forecast
-- `src/wardrobe_parser.py` — reads the wardrobe file
-- `src/stylist_ai.py` — LLM stylist logic
+Syntax checks passed on all five Python files on 28 December 2026. Weather, wardrobe and stylist functions executed directly with stubbed model, HTTP and dotenv dependencies covering missing keys, snow, empty and not found weather responses, a non United States postcode, list, string, wrong shaped and broken wardrobe files, a missing directory, an invented item reply and an empty reply. Existing test suite not run, pytest, the model library, requests and dotenv are not installed. No live weather or model call made.
+
+## Build order
+
+1. Label mock weather, sample wardrobe and generic advice in the output.
+2. Real hourly forecast, explicit country and units, validated zip code.
+3. Wardrobe schema with warmth, waterproofing, formality, colour and laundry.
+4. Occasion and preference inputs, reply checked against inventory.
+5. Timeout, retry, caching, privacy note, fixed usage line and broader tests.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Keep fallback labelling and honest limits explicit in any change.
 
 ## License
 
-MIT — see the LICENSE file.
+MIT, see [LICENSE](LICENSE).
